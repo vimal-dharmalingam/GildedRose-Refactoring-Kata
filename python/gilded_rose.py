@@ -3,6 +3,7 @@
 AGED_BRIE = "Aged Brie"
 BACKSTAGE_PASS = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS = "Sulfuras, Hand of Ragnaros"
+CONJURED_PREFIX = "Conjured"
 
 MIN_QUALITY = 0
 MAX_QUALITY = 50
@@ -29,13 +30,17 @@ class GildedRose(object):
             self._update_backstage_pass(item)
             return
 
+        if item.name.startswith(CONJURED_PREFIX):
+            self._update_normal_item(item, degradation_rate=2)
+            return
+
         self._update_normal_item(item)
 
-    def _update_normal_item(self, item):
-        self._decrease_quality(item)
+    def _update_normal_item(self, item, degradation_rate=1):
+        self._decrease_quality(item, degradation_rate)
         item.sell_in = item.sell_in - 1
         if item.sell_in < 0:
-            self._decrease_quality(item)
+            self._decrease_quality(item, degradation_rate)
 
     def _update_aged_brie(self, item):
         self._increase_quality(item)
@@ -59,9 +64,10 @@ class GildedRose(object):
             item.quality = item.quality + 1
 
     @staticmethod
-    def _decrease_quality(item):
-        if item.quality > MIN_QUALITY:
-            item.quality = item.quality - 1
+    def _decrease_quality(item, amount=1):
+        for _ in range(amount):
+            if item.quality > MIN_QUALITY:
+                item.quality = item.quality - 1
 
 
 class Item:
