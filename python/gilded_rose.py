@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 AGED_BRIE = "Aged Brie"
 BACKSTAGE_PASS = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS = "Sulfuras, Hand of Ragnaros"
@@ -9,7 +7,7 @@ MIN_QUALITY = 0
 MAX_QUALITY = 50
 
 
-class GildedRose(object):
+class GildedRose:
 
     def __init__(self, items):
         self.items = items
@@ -36,15 +34,9 @@ class GildedRose(object):
 
         self._update_normal_item(item)
 
-    def _update_normal_item(self, item, degradation_rate=1):
-        self._decrease_quality(item, degradation_rate)
-        item.sell_in = item.sell_in - 1
-        if item.sell_in < 0:
-            self._decrease_quality(item, degradation_rate)
-
     def _update_aged_brie(self, item):
         self._increase_quality(item)
-        item.sell_in = item.sell_in - 1
+        item.sell_in -= 1
         if item.sell_in < 0:
             self._increase_quality(item)
 
@@ -54,20 +46,26 @@ class GildedRose(object):
             self._increase_quality(item)
         if item.sell_in < 6:
             self._increase_quality(item)
-        item.sell_in = item.sell_in - 1
+        item.sell_in -= 1
         if item.sell_in < 0:
             item.quality = MIN_QUALITY
+
+    def _update_normal_item(self, item, degradation_rate=1):
+        self._decrease_quality(item, degradation_rate)
+        item.sell_in -= 1
+        if item.sell_in < 0:
+            self._decrease_quality(item, degradation_rate)
 
     @staticmethod
     def _increase_quality(item):
         if item.quality < MAX_QUALITY:
-            item.quality = item.quality + 1
+            item.quality += 1
 
     @staticmethod
     def _decrease_quality(item, amount=1):
         for _ in range(amount):
             if item.quality > MIN_QUALITY:
-                item.quality = item.quality - 1
+                item.quality -= 1
 
 
 class Item:
