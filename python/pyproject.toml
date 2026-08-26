@@ -11,12 +11,12 @@ dependencies = [
 test = [
     "approvaltests>=16.2.1",
     "pytest>=9.0.2",
-    "pytest-approvaltests>=0.2.4",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+pythonpath = ["."]
 
 [tool.coverage.run]
 branch = true

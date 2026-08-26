@@ -1,0 +1,2 @@
+from approvaltests.reporters import PythonNativeReporter, set_default_reporter
+set_default_reporter(PythonNativeReporter())
