@@ -21,26 +21,32 @@ class GildedRose(object):
         if item.name == SULFURAS:
             return
 
-        if item.name != AGED_BRIE and item.name != BACKSTAGE_PASS:
+        if item.name == AGED_BRIE:
+            self._update_aged_brie(item)
+            return
+
+        if item.name != BACKSTAGE_PASS:
             self._decrease_quality(item)
         else:
             self._increase_quality(item)
-            if item.name == BACKSTAGE_PASS:
-                if item.sell_in < 11:
-                    self._increase_quality(item)
-                if item.sell_in < 6:
-                    self._increase_quality(item)
+            if item.sell_in < 11:
+                self._increase_quality(item)
+            if item.sell_in < 6:
+                self._increase_quality(item)
 
         item.sell_in = item.sell_in - 1
 
         if item.sell_in < 0:
-            if item.name != AGED_BRIE:
-                if item.name != BACKSTAGE_PASS:
-                    self._decrease_quality(item)
-                else:
-                    item.quality = item.quality - item.quality
+            if item.name != BACKSTAGE_PASS:
+                self._decrease_quality(item)
             else:
-                self._increase_quality(item)
+                item.quality = item.quality - item.quality
+
+    def _update_aged_brie(self, item):
+        self._increase_quality(item)
+        item.sell_in = item.sell_in - 1
+        if item.sell_in < 0:
+            self._increase_quality(item)
 
     @staticmethod
     def _increase_quality(item):
