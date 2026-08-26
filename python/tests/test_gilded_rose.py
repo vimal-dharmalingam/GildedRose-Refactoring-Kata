@@ -4,9 +4,8 @@ These record what the code does *today*, not what the specification says it
 ought to do. They exist so that the refactoring which follows can be shown to
 change nothing.
 
-The two Conjured cases are the deliberate exception. They pin the current,
-incorrect behaviour so that implementing the feature produces a visible and
-intentional failure rather than a silent one.
+The Conjured cases are the exception: they state the required behaviour from
+the specification, and are what drives the feature.
 """
 import pytest
 
@@ -115,16 +114,19 @@ def test_sulfuras(sell_in, quality, expected):
 @pytest.mark.parametrize(
     "sell_in, quality, expected",
     [
-        (3, 6, (2, 5)),
-        (0, 6, (-1, 4)),
+        (3, 6, (2, 4)),
+        (0, 6, (-1, 2)),
+        (3, 1, (2, 0)),
+        (0, 3, (-1, 0)),
     ],
     ids=[
-        "currently degrades by 1, not 2, before the sell-by date",
-        "currently degrades by 2, not 4, after the sell-by date",
+        "degrades by 2 before the sell-by date",
+        "degrades by 4 after the sell-by date",
+        "quality never falls below zero",
+        "a quadrupled decrease still stops at zero",
     ],
 )
-def test_conjured_item_legacy_behaviour(sell_in, quality, expected):
-    """Pins the known-incorrect behaviour. These flip when the feature lands."""
+def test_conjured_item(sell_in, quality, expected):
     assert after_one_day(CONJURED, sell_in, quality) == expected
 
 
