@@ -54,31 +54,38 @@ before the daily decrement.
 
 ## Design Approach
 
-Replace the name-based conditional in `update_quality` with a small set of
-strategy classes, selected by a factory.
+Replace the deeply nested conditional in `update_quality` with a short
+dispatch that delegates to one named method per item category, with quality
+bounds enforced in shared helpers.
 
 ```text
 GildedRose.update_quality()
-    -> updater_for(item).update(item)
+    -> for each item: _update_item(item)
 
-ItemUpdater (base: bounds, sell_in decrement)
-    +-- NormalUpdater          (degradation_rate = 1)
-    +-- ConjuredUpdater        (degradation_rate = 2)
-    +-- AgedBrieUpdater
-    +-- BackstagePassUpdater
-    +-- SulfurasUpdater        (no-op)
-```
+_update_item(item)
+    +-- Sulfuras            -> return immediately (no change)
+    +-- Aged Brie           -> _update_aged_brie(item)
+    +-- Backstage passes    -> _update_backstage_pass(item)
+    +-- Conjured *          -> _update_normal_item(item, degradation_rate=2)
+    +-- everything else     -> _update_normal_item(item, degradation_rate=1)
 
 **Alternatives considered**
 
-- *Method extraction* — rejected: keeps the name-based `if/elif` inside
-  `update_quality`, so the class still knows every item type (violates
-  open/closed).
-- *Rule engine / config-driven rules* — rejected as disproportionate to a
-  five-type domain.
-- *Strategy classes* — **chosen**: removes the conditional, isolates each
-  rule, and lets "Conjured degrades twice as fast" be stated directly as
-  `ConjuredUpdater(NormalUpdater)` with `degradation_rate = 2`.
+
+- *Strategy classes* — rejected. The dispatch conditional doesn't actually
+  disappear; it relocates to a factory that maps item names to updater
+  classes. Since `Item` can't be modified, selection still happens on the
+  name string either way. For five fixed types with no runtime extension,
+  the extra indirection buys little.
+- *Method extraction with guard clauses* — **chosen**: a short dispatch in
+  `update_quality` delegating to `_update_aged_brie`, `_update_backstage_pass`,
+  `_update_normal_item`, with clamping centralised in `_increase_quality` /
+  `_decrease_quality`. "Conjured degrades twice as fast" becomes a
+  `degradation_rate` argument to the normal-item path.*
+
+*Trade-off accepted:* adding a sixth item type means editing
+`update_quality`, so this is weaker on open/closed than a strategy registry.
+At this domain size that's a cost worth paying for the reduced indirection.
 ---
 
 ## Plan of Attack
@@ -88,7 +95,7 @@ ItemUpdater (base: bounds, sell_in decrement)
 3. Save a snapshot of how the code behaves today.
 4. Replace the placeholder test with tests covering every rule and boundary.
 5. Refactor step by step, keeping tests green after each change.
-6. Move each item's rules into its own strategy class.
+6. Extract each item's rules into its own named method.
 7. Add tests for Conjured items.
 8. Implement Conjured behaviour and accept the new snapshot.
 9. Run the full suite and confirm nothing else changed.
@@ -101,7 +108,7 @@ ItemUpdater (base: bounds, sell_in decrement)
 Create and activate a virtual environment, then:
 
 ```
-pip install -r requirements.txt
+pip install -e ".[dev]"
 pytest
 ```
 
