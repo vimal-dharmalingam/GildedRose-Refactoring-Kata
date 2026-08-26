@@ -29,6 +29,9 @@ class GildedRose(object):
             self._update_backstage_pass(item)
             return
 
+        self._update_normal_item(item)
+
+    def _update_normal_item(self, item):
         self._decrease_quality(item)
         item.sell_in = item.sell_in - 1
         if item.sell_in < 0:
